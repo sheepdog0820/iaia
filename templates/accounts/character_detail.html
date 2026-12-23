@@ -43,7 +43,11 @@
                 <div class="character-header screen-action-layout">
                     <h2 id="characterName" class="screen-action-title">
                         <i class="fas fa-user-ninja text-primary"></i>
+                        {% if character_system_data.name_kana %}
+                        <ruby><span class="character-name"></span><rp>（</rp><rt>{{ character_system_data.name_kana }}</rt><rp>）</rp></ruby>
+                        {% else %}
                         <span class="character-name"></span>
+                        {% endif %}
                     </h2>
                     <nav class="screen-action-bar" aria-label="キャラクター操作" data-screen-actions>
                         {% if can_edit_character %}
@@ -675,7 +679,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const info = [
             { label: '状態', value: getStatusText(character.status) },
             { label: 'プレイヤー', value: character.player_name || '未設定' },
-            ...(character.name_kana ? [{ label: '読み仮名', value: character.name_kana }] : []),
             { label: '年齢', value: character.age ? `${character.age}歳` : '未設定' },
             { label: '性別', value: character.gender || '未設定' },
             { label: '職業', value: character.occupation || '未設定' },
@@ -1048,10 +1051,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // 副次ステータス表示
     function displayDerivedStats(character) {
         const container = document.getElementById('derivedStatsContainer');
+        const editionData = character.edition === '6th' ? character.character_6th : character.character_7th;
+        const damageBonus = editionData?.damage_bonus ?? character.damage_bonus ?? undefined;
         const stats = [
             { name: 'HP', current: character.hit_points_current, max: character.hit_points_max, color: 'danger' },
             { name: 'MP', current: character.magic_points_current, max: character.magic_points_max, color: 'primary' },
-            { name: 'SAN', current: character.sanity_current, max: character.sanity_max, color: 'warning' }
+            { name: 'SAN', current: character.sanity_current, max: character.sanity_max, color: 'warning' },
+            { name: 'ダメージボーナス', value: damageBonus, color: 'info' }
         ];
         
         if (character.edition === '6th') {
@@ -1091,7 +1097,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="col-md-6 mb-2">
                         <div class="d-flex justify-content-between">
                             <span class="fw-bold">${stat.name}:</span>
-                            <span class="text-${stat.color}">${stat.value || 0}</span>
+                            <span class="text-${stat.color}">${escapeHtml(stat.value || 0)}</span>
                         </div>
                     </div>
                 `;
@@ -1266,9 +1272,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // 版別固有情報表示
     function displayEditionSpecific(character) {
         const container = document.getElementById('editionSpecificContainer');
+        const mentalDisorder = character.character_6th?.mental_disorder;
         
-        if (character.edition === '6th' && character.character_6th) {
-            const data = character.character_6th;
+        if (character.edition === '6th' && mentalDisorder) {
             container.innerHTML = `
                 <div class="col-12">
                     <div class="card">
@@ -1278,18 +1284,10 @@ document.addEventListener('DOMContentLoaded', function() {
                             </h5>
                         </div>
                         <div class="card-body">
-                            ${data.mental_disorder ? `
-                                <div class="mb-3">
-                                    <strong>精神的障害:</strong>
-                                    <div class="text-muted">${escapeHtml(data.mental_disorder)}</div>
-                                </div>
-                            ` : ''}
-                            ${data.damage_bonus ? `
-                                <div class="mb-3">
-                                    <strong>ダメージボーナス:</strong>
-                                    <span class="badge bg-info">${escapeHtml(data.damage_bonus)}</span>
-                                </div>
-                            ` : ''}
+                            <div class="mb-3">
+                                <strong>精神的障害:</strong>
+                                <div class="text-muted">${escapeHtml(mentalDisorder)}</div>
+                            </div>
                         </div>
                     </div>
                 </div>

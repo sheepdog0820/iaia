@@ -100,6 +100,8 @@
 
 ## APIレスポンス
 
+参照画面では6版・7版ともに、名前の上に設定済みの読み仮名を表示し、「副次ステータス」にダメージボーナスを表示する。ステージングの共有参照APIは両版のダメージボーナスを `damage_bonus` として返す。
+
 `CharacterSheetSerializer` は7版キャラクターに `character_7th` を含める。
 
 - `damage_bonus`
