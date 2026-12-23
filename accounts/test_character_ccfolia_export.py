@@ -179,7 +179,8 @@ process.stdout.write(JSON.stringify(exported));
         root = Path(__file__).resolve().parents[1]
         template = (root / "templates" / "accounts" / "character_detail.html").read_text(encoding="utf-8")
 
-        self.assertIn("...(character.name_kana ? [{ label: '読み仮名', value: character.name_kana }] : []),", template)
+        self.assertIn("{% if character_system_data.name_kana %}", template)
+        self.assertIn("<rt>{{ character_system_data.name_kana }}</rt>", template)
 
     def test_session_clipboard_export_uses_name_kana_without_other_memo_fields(self):
         root = Path(__file__).resolve().parents[1]

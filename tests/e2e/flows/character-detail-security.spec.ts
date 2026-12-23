@@ -52,8 +52,11 @@ for (const edition of ['6th', '7th']) {
       }
       await expect(page.locator('#weaponsContainer').getByText(attack, { exact: false })).toHaveCount(4);
       if (edition === '6th') {
-        await expect(page.locator('#editionSpecificContainer').getByText(attack, { exact: true })).toHaveCount(2);
+        await expect(page.locator('#editionSpecificContainer').getByText(attack, { exact: true })).toHaveCount(1);
         await expect(page.locator('#editionSpecificContainer img')).toHaveCount(0);
+        const damageBonus = page.locator('#derivedStatsContainer .col-md-6').filter({ hasText: 'ダメージボーナス' });
+        await expect(damageBonus.getByText(attack, { exact: true })).toBeVisible();
+        await expect(damageBonus.locator('img')).toHaveCount(0);
       }
       await page.locator('#play-history-tab').click();
       await expect(page.locator('#playHistoryContainer').getByText(attack, { exact: false })).toHaveCount(3);

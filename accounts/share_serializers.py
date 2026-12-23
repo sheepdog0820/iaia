@@ -134,6 +134,7 @@ class SharedCharacterSheetSerializer(serializers.ModelSerializer):
     abilities = serializers.DictField(read_only=True)
     character_image_url = serializers.SerializerMethodField()
     background_info = serializers.SerializerMethodField()
+    character_6th = serializers.SerializerMethodField()
     character_7th = serializers.SerializerMethodField()
 
     class Meta:
@@ -173,6 +174,7 @@ class SharedCharacterSheetSerializer(serializers.ModelSerializer):
             "background_info",
             "character_image_url",
             "session_count",
+            "character_6th",
             "character_7th",
         ]
         read_only_fields = fields
@@ -180,6 +182,14 @@ class SharedCharacterSheetSerializer(serializers.ModelSerializer):
     def get_character_image_url(self, obj):
         request = self.context.get("request")
         return get_character_preview_image_url(obj, request) or None
+
+    def get_character_6th(self, obj):
+        if obj.edition != "6th":
+            return None
+        detail = self._system_data(obj)
+        if detail is None:
+            return None
+        return {"damage_bonus": detail.damage_bonus}
 
     def get_character_7th(self, obj):
         if obj.edition != "7th":

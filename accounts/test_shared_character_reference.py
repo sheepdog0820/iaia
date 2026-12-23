@@ -67,6 +67,7 @@ class SharedCharacterReferenceTests(APITestCase):
                 self.client.force_authenticate(user=None)
                 shared = self.client.get(self.shared_url(character))
                 self.assertEqual(shared.status_code, 200)
+                self.assertIsNone(shared.json()["character_6th"])
                 data = shared.json()["character_7th"]
                 self.assertEqual(set(data), public_fields)
                 self.assertEqual(data, {key: normal.json()["character_7th"][key] for key in public_fields})
@@ -90,8 +91,22 @@ class SharedCharacterReferenceTests(APITestCase):
         character = self.create_character("6th")
         response = self.client.get(self.shared_url(character))
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["character_6th"], {"damage_bonus": "+0"})
         self.assertIsNone(response.json()["character_7th"])
         self.assertIn("CCB<=60 【幸運】", character.export_ccfolia_format()["data"]["commands"])
+
+    def test_reference_shows_reading_above_the_name_when_set(self):
+        for edition in ("6th", "7th"):
+            with self.subTest(edition=edition):
+                character = self.create_character(edition)
+                reference = reverse("fixed-shared-character-view", kwargs={"share_token": character.share_token})
+                response = self.client.get(reference)
+                self.assertContains(response, f"<rt>{character.system_data.name_kana}</rt>", html=True)
+
+                detail = character.system_data
+                detail.name_kana = ""
+                detail.save(update_fields=["name_kana"])
+                self.assertNotContains(self.client.get(reference), "<rt>")
 
     def test_real_shared_api_payload_preserves_luck_in_browser_clipboard_builder(self):
         runner = """
@@ -172,3 +187,7 @@ process.stdout.write(window.CCFOLIACharacterCopy.stringifyCharacter(character, '
     def test_missing_seventh_detail_has_no_derived_reference_data(self):
         character = CharacterSheet.objects.create(user=self.owner, edition="7th")
         self.assertIsNone(SharedCharacterSheetSerializer().get_character_7th(character))
+
+    def test_missing_sixth_detail_has_no_derived_reference_data(self):
+        character = CharacterSheet.objects.create(user=self.owner, edition="6th")
+        self.assertIsNone(SharedCharacterSheetSerializer().get_character_6th(character))
