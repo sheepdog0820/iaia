@@ -6,8 +6,8 @@
 {% block extra_head %}
 {% if is_public_view %}
 <meta property="og:type" content="article">
-<meta property="og:title" content="{{ character_system_data.name }} - Character Sheet">
-<meta property="og:description" content="{{ character_system_data.name }}{% if character_system_data.occupation %} / {{ character_system_data.occupation }}{% endif %}{% if character_system_data.player_name %} / PL: {{ character_system_data.player_name }}{% endif %}">
+<meta property="og:title" content="{{ character_og_name }} - Character Sheet">
+<meta property="og:description" content="{{ character_og_name }}{% if character_system_data.occupation %} / {{ character_system_data.occupation }}{% endif %}{% if character_system_data.player_name %} / PL: {{ character_system_data.player_name }}{% endif %}">
 <meta property="og:url" content="{{ request.build_absolute_uri }}">
 <meta name="twitter:card" content="summary">
 {% if character_og_image_url %}
