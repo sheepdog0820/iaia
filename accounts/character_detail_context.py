@@ -20,6 +20,8 @@ def build_character_detail_context(
     preview_image_url=None,
 ):
     system_data = character.system_data
+    name_kana = system_data.name_kana.strip()
+    preview_name = f"{system_data.name}({name_kana})" if name_kana else system_data.name
     assigned_skills = system_data.skills.filter(current_value__gt=django_models.F("base_value")).order_by("skill_name")
     weapons = system_data.equipment.filter(item_type="weapon")
     armor = system_data.equipment.filter(item_type="armor")
@@ -45,6 +47,7 @@ def build_character_detail_context(
         "is_public_view": is_public_view,
         "is_shared_view": is_shared_view,
         "can_edit_character": can_edit_character,
+        "character_og_name": preview_name,
         "character_og_image_url": preview_image_url,
         "assigned_skills": assigned_skills,
         "weapons": weapons,

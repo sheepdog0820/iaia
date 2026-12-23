@@ -473,7 +473,7 @@ class BasicAccountsTestCase(TestCase):
         )
         self.assertEqual(page_response.status_code, 200)
         self.assertContains(page_response, "Direct Link PC")
-        self.assertContains(page_response, "og:title")
+        self.assertContains(page_response, '<meta property="og:title" content="Direct Link PC - Character Sheet">')
         self.assertContains(page_response, "Direct Link PL")
         self.assertContains(
             page_response, f'data-character-ccfolia-json-url="/share/characters/{character.share_token}/ccfolia.json"'
@@ -497,6 +497,19 @@ class BasicAccountsTestCase(TestCase):
         self.assertEqual(preview_image_response.status_code, 200)
         self.assertEqual(b"".join(preview_image_response.streaming_content), image_bytes)
         self.assertNotIn("sensitive-original-name", preview_image_response.get("Content-Disposition", ""))
+
+        detail = character.system_data
+        detail.name_kana = "  ちょくせつ & りんく  "
+        detail.save(update_fields=["name_kana"])
+        page_response = self.client.get(
+            reverse("fixed-shared-character-view", kwargs={"share_token": character.share_token})
+        )
+        preview_name = "Direct Link PC(ちょくせつ &amp; りんく)"
+        self.assertContains(page_response, f'<meta property="og:title" content="{preview_name} - Character Sheet">')
+        self.assertContains(
+            page_response,
+            f'<meta property="og:description" content="{preview_name} / Investigator / PL: Direct Link PL">',
+        )
 
         character.access_scope = "private"
         character.save(update_fields=["access_scope"])
